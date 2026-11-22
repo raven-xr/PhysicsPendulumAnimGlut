@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="PhysicsPendulumAnimGlut/PhysicsPendulumAnimGlut.vcxproj" />
+  <Project Path="PhysicsPendulumAnimGlut/PhysicsPendulumAnimGlut.vcxproj" Id="62782cdc-f8e9-461f-bcf9-f85749cb47fe" />
 </Solution>
