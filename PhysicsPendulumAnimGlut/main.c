@@ -142,9 +142,9 @@ void set_coordinate_system(void) {
 }
 
 void set_pendulum(void) {
-	draw_line_v(ORIGIN, vector2_scale(position, SCALE), 3.0f, BLACK); // пружина (изображается в виде линии)
 	draw_circle_v(ORIGIN, 9.0, MAROON, 16); // точка подвеса
 	draw_circle_v(vector2_scale(position, SCALE), 15.0, DARKGRAY, 32); // груз
+	draw_line_v(ORIGIN, vector2_scale(position, SCALE), 3.0f, BLACK); // пружина (изображается в виде линии)
 }
 
 void display(void) {
