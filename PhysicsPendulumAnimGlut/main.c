@@ -114,30 +114,46 @@ void draw_text_v(Vector2 position, void* font, const char* string) {
 
 // Основные функции программы
 void set_coordinate_system(void) {
-	Vector2 x_left = { -WINDOW_WIDTH / 2.0, 0.0 };
-	Vector2 x_right = { WINDOW_WIDTH / 2.0, 0.0 };
-	Vector2 y_down = { 0.0, -WINDOW_HEIGHT / 2.0 };
-	Vector2 y_top = { 0.0, WINDOW_HEIGHT / 2.0 };
+	Vector2 x_left = { -WINDOW_WIDTH / 2.0, 0.0 }; // координаты левой вершины оси OX
+	Vector2 x_right = { WINDOW_WIDTH / 2.0, 0.0 }; // координаты правой вершины оси OX
+	Vector2 y_down = { 0.0, -WINDOW_HEIGHT / 2.0 }; // координаты верхней вершины оси OY
+	Vector2 y_top = { 0.0, WINDOW_HEIGHT / 2.0 }; // координаты нижней вершины оси OY 
 
-	draw_line_v(x_left, x_right, 1.0f, GRAY);
-	draw_line_v(y_down, y_top, 1.0f, GRAY);
+	draw_line_v(x_left, x_right, 1.0f, GRAY); // отрисовка оси OX
+	draw_line_v(y_down, y_top, 1.0f, GRAY); // отрисовка оси OY
 
-	// Отрисовка рисок
-	double segment_length = SCALE / 100.0 * SEGMENT; // Перевод размера рисок из см в пкс
-	double leftmost_mark = (double)((int)(x_left.x / segment_length) * segment_length);
-	double rightmost_mark = (double)((int)x_right.x / segment_length * segment_length);
-	for (double i = leftmost_mark; i <= rightmost_mark; i += segment_length) {
-		Vector2 start_pos = { i, 6.0 };
-		Vector2 end_pos = { i, -6.0 };
-		draw_line_v(start_pos, end_pos, 1.0f, GRAY);
+	double segment_length = SCALE / 100.0 * SEGMENT; // расстояние между рисками, пкс
+	
+	// Отрисовка рисок на оси OX
+	double leftmost_mark = (int)(x_left.x / segment_length) * segment_length; // расположение самой левой риски на оси OX
+	double rightmost_mark = (int)(x_right.x / segment_length) * segment_length; // расположение самой правой риски на оси OX
+	for (double i = leftmost_mark; i <= rightmost_mark; i += segment_length) { 
+		if (i == ORIGIN.x) continue; // не рисовать риску на начале координат
+		if (fabs(WINDOW_WIDTH / 2 - i) < segment_length / 2) continue; // расстояние до края окна должно быть не менее половины длины риски
+
+		Vector2 start_pos = { i, 6.0 }; // координаты верхней вершины риски
+		Vector2 end_pos = { i, -6.0 }; // координаты нижней вершины риски
+		draw_line_v(start_pos, end_pos, 1.0f, GRAY); // отрисовка риски
+		
+		char str_value[64]; // строка, куда будет сохранена кордината риски, см
+		snprintf(str_value, 64, "%.0f", i / segment_length * SEGMENT); // перевод координаты риски из пкс в см
+		draw_text_v((Vector2){ i - 6.0, -18.0 }, GLUT_BITMAP_TIMES_ROMAN_10, str_value); // подписывание риски
 	}
-
-	double topmost_mark = (double)((int)(y_top.y / segment_length) * segment_length);
-	double downmost_mark = (double)((int)y_down.y / segment_length * segment_length);
+	
+	// Отрисовка рисок на оси OY
+	double topmost_mark = (int)(y_top.y / segment_length) * segment_length; // расположение самой верхней риски на оси OY
+	double downmost_mark = (int)(y_down.y / segment_length) * segment_length; // расположение самой нижней риски на оси OY
 	for (double i = downmost_mark; i <= topmost_mark; i += segment_length) {
-		Vector2 start_pos = { -6.0, i };
-		Vector2 end_pos = { 6.0, i };
-		draw_line_v(start_pos, end_pos, 1.0f, GRAY);
+		if (i == ORIGIN.y) continue; // не рисовать риску на начале координат
+		if (fabs(WINDOW_HEIGHT / 2 - i) < segment_length / 2) continue; // расстояние до края окна должно быть не менее половины длины риски
+
+		Vector2 start_pos = { -6.0, i }; // координаты левой вершины риски
+		Vector2 end_pos = { 6.0, i }; // координаты правой вершины риски
+		draw_line_v(start_pos, end_pos, 1.0f, GRAY); // отрисовка риски
+
+		char str_value[64]; // строка, куда будет сохранена кордината риски, см
+		snprintf(str_value, 64, "%.0f", i / SCALE * 100); // перевод координаты риски из пкс в см
+		draw_text_v((Vector2){ 14.0, i - 3.0 }, GLUT_BITMAP_TIMES_ROMAN_10, str_value); // подписывание риски
 	}
 }
 
