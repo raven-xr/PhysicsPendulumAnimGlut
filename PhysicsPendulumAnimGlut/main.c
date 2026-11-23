@@ -82,6 +82,16 @@ Vector2 vector2_normalize(Vector2 vector) {
 
 
 // Функции отрисовки фигур
+void draw_line_v(Vector2 start_pos, Vector2 end_pos, float thickness, Color color) {
+	glColor4d(color.r, color.g, color.b, color.a);
+	glLineWidth(thickness);
+
+	glBegin(GL_LINES);
+	glVertex2d(start_pos.x, start_pos.y);
+	glVertex2d(end_pos.x, end_pos.y);
+	glEnd();
+}
+
 void draw_circle_v(Vector2 position, double radius, Color color, int N) {
 	glColor4d(color.r, color.g, color.b, color.a); // устанавливаем цвет отрисовки
 
@@ -92,15 +102,15 @@ void draw_circle_v(Vector2 position, double radius, Color color, int N) {
 	glEnd();
 }
 
-void draw_line_v(Vector2 start_pos, Vector2 end_pos, float thickness, Color color) {
-	glColor4d(color.r, color.g, color.b, color.a);
-	glLineWidth(thickness);
-
-	glBegin(GL_LINES);
-	glVertex2d(start_pos.x, start_pos.y);
-	glVertex2d(end_pos.x, end_pos.y);
-	glEnd();
+void draw_text_v(Vector2 position, void* font, const char* string) {
+	glRasterPos2d(position.x, position.y);
+	while (*string) {
+		glutBitmapCharacter(font, *string++);
+	}
+	glFinish();
 }
+
+
 
 // Основные функции программы
 void set_coordinate_system(void) {
