@@ -154,6 +154,9 @@ void set_coordinate_system(void) {
 		char str_value[64]; // строка, куда будет сохранена кордината риски, см
 		snprintf(str_value, 64, "%.0f", i / SCALE * 100); // перевод координаты риски из пкс в см
 		draw_text_v((Vector2){ 14.0, i - 3.0 }, GLUT_BITMAP_TIMES_ROMAN_10, str_value); // подписывание риски
+
+		draw_text_v(vector2_add(x_right, (Vector2){ -70.0, 20.0 }), GLUT_BITMAP_TIMES_ROMAN_24, "x, cm"); // подписывание оси OX
+		draw_text_v(vector2_add(y_top, (Vector2){ -70.0, -25.0 }), GLUT_BITMAP_TIMES_ROMAN_24, "y, cm"); // подписывание оси OY
 	}
 }
 
