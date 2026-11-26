@@ -192,7 +192,7 @@ int main(int argc, char** argv) {
 	position = (Vector2){ R * sin(phi), -R * cos(phi) };
 
 	glutInit(&argc, argv);
-	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
+	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
 
 	glutInitWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
 	glutInitWindowPosition(360, 360);
