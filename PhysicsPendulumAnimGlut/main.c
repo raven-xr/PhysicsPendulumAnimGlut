@@ -4,10 +4,10 @@
 
 #define PI 3.141592
 
-#define BLACK (Color){ 0.0, 0.0, 0.0, 1.0 }
-#define DARKGRAY (Color){ 0.15, 0.15, 0.15, 1.0 }
-#define GRAY (Color){0.502, 0.502, 0.502, 1.0}
-#define MAROON (Color){ 0.502, 0.0, 0.0, 1.0 }
+#define BLACK (Color){ 0.0, 0.0, 0.0 }
+#define DARKGRAY (Color){ 0.15, 0.15, 0.15 }
+#define GRAY (Color){0.502, 0.502, 0.502 }
+#define MAROON (Color){ 0.502, 0.0, 0.0 }
 
 
 
@@ -22,7 +22,6 @@ typedef struct Color {
 	GLdouble r;
 	GLdouble g;
 	GLdouble b;
-	GLdouble a;
 } Color;
 
 
@@ -77,7 +76,7 @@ Vector2 vector2_normalize(Vector2 vector) {
 
 // Функции отрисовки фигур
 void draw_line_v(Vector2 start_pos, Vector2 end_pos, float thickness, Color color) {
-	glColor4d(color.r, color.g, color.b, color.a);
+	glColor3d(color.r, color.g, color.b);
 	glLineWidth(thickness);
 
 	glBegin(GL_LINES);
@@ -87,7 +86,7 @@ void draw_line_v(Vector2 start_pos, Vector2 end_pos, float thickness, Color colo
 }
 
 void draw_circle_v(Vector2 position, double radius, Color color, int N) {
-	glColor4d(color.r, color.g, color.b, color.a); // устанавливаем цвет отрисовки
+	glColor3d(color.r, color.g, color.b); // устанавливаем цвет отрисовки
 
 	glBegin(GL_POLYGON); // рисуем многоугольник
 	for (int i = 0; i < N; i++) {
@@ -192,7 +191,7 @@ int main(int argc, char** argv) {
 	position = (Vector2){ R * sin(phi), -R * cos(phi) };
 
 	glutInit(&argc, argv);
-	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
+	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
 
 	glutInitWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
 	glutInitWindowPosition(360, 360);
