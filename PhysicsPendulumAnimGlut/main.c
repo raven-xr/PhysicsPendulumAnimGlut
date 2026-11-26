@@ -4,14 +4,16 @@
 #include <glut.h>
 
 
-#define PI 3.141592
+
+#define PI 3.141592653589793
 
 #define MAX_TRAIL 500000
 
 #define BLACK (Color){ 0.0, 0.0, 0.0 }
 #define DARKGRAY (Color){ 0.15, 0.15, 0.15 }
-#define GRAY (Color){0.502, 0.502, 0.502 }
-#define MAROON (Color){ 0.502, 0.0, 0.0 }
+#define GRAY (Color){ 0.502, 0.502, 0.502 }
+#define DARKTEAL (Color){ 0.0, 0.25, 0.25 }
+#define CRIMSON (Color){ 0.863, 0.078, 0.235 }
 
 
 
@@ -166,14 +168,14 @@ void set_coordinate_system(void) {
 }
 
 void set_pendulum(void) {
-	draw_circle_v(ORIGIN, 9.0, MAROON, 16); // точка подвеса
+	draw_circle_v(ORIGIN, 9.0, DARKTEAL, 16); // точка подвеса
 	draw_circle_v(vector2_scale(position, SCALE), 15.0, DARKGRAY, 32); // груз
 	draw_line_v(ORIGIN, vector2_scale(position, SCALE), 2.0f, BLACK); // пружина (изображается в виде линии)
 }
 
 void draw_trail(void) {
 	glBegin(GL_LINE_STRIP);
-	glColor3d(0.863, 0.3, 0.4);
+	glColor3d(CRIMSON.r, CRIMSON.g, CRIMSON.b);
 	for (int i = 0; i <= last_idx; i++) {
 		Vector2 dot = trail[i];
 		glVertex2d(dot.x * SCALE, dot.y * SCALE);
@@ -182,7 +184,7 @@ void draw_trail(void) {
 }
 
 void record_trail(void) {
-	if (last_idx == MAX_TRAIL - 1 & !trail_overflow) { // если массив точек только что переполнился
+	if ((last_idx == MAX_TRAIL - 1) & (!trail_overflow)) { // если массив точек только что переполнился
 		trail_overflow = true; // переключить состояние trail_overflow на true
 		printf("TrailOverflow: Increase the MAX_TRAIL to keep drawing the graph"); // вывести сообщение в консоль
 	}
