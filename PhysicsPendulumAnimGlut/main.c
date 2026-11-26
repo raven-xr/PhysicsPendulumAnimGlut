@@ -58,15 +58,11 @@ const double b = 0.47; // коэффицент сопротивления сре
 
 // Функции векторной математики
 Vector2 vector2_add(Vector2 vector_1, Vector2 vector_2) {
-	vector_1.x += vector_2.x;
-	vector_1.y += vector_2.y;
-	return vector_1;
+	return (Vector2){ vector_1.x + vector_2.x, vector_1.y + vector_2.y };
 }
 
 Vector2 vector2_scale(Vector2 vector, double scale) {
-	vector.x *= scale;
-	vector.y *= scale;
-	return vector;
+	return (Vector2){ vector.x * scale, vector.y * scale };
 }
 
 double vector2_length(Vector2 vector) {
@@ -74,9 +70,7 @@ double vector2_length(Vector2 vector) {
 }
 
 Vector2 vector2_normalize(Vector2 vector) {
-	double len = vector2_length(vector);
-	vector = vector2_scale(vector, 1.0 / len);
-	return vector;
+	return vector2_scale(vector, 1.0 / vector2_length(vector));
 }
 
 
