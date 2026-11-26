@@ -1,8 +1,12 @@
 #include <stdio.h>
-#include <glut.h>
+#include <stdbool.h>
 #include <math.h>
+#include <glut.h>
+
 
 #define PI 3.141592
+
+#define MAX_TRAIL 500000
 
 #define BLACK (Color){ 0.0, 0.0, 0.0 }
 #define DARKGRAY (Color){ 0.15, 0.15, 0.15 }
@@ -36,7 +40,11 @@ const double SEGMENT = 20.0; // расстояние между рисками �
 const int WINDOW_WIDTH = 1280; // ширина окна, пкс
 const int WINDOW_HEIGHT = 720; // высота окна, пкс
 
-const Vector2 ORIGIN = { 0.0, 0.0 }; // начало координат, пкс
+const Vector2 ORIGIN = { 0.0, 0.0 }; // начало координат, м
+
+Vector2 trail[MAX_TRAIL]; // массив точек, в которых был груз (для отрисовки графика)
+int last_idx = 0; // индекс последней точки
+bool trail_overflow = false; // переполнен ли массив?
 
 // Параметры физической модели
 const double m = 0.5; // масса груза, кг
@@ -58,6 +66,10 @@ const double b = 0.47; // коэффицент сопротивления сре
 // Функции векторной математики
 Vector2 vector2_add(Vector2 vector_1, Vector2 vector_2) {
 	return (Vector2){ vector_1.x + vector_2.x, vector_1.y + vector_2.y };
+}
+
+Vector2 vector2_subtract(Vector2 vector_1, Vector2 vector_2) {
+	return (Vector2) { vector_1.x - vector_2.x, vector_1.y - vector_2.y };
 }
 
 Vector2 vector2_scale(Vector2 vector, double scale) {
@@ -159,8 +171,35 @@ void set_pendulum(void) {
 	draw_line_v(ORIGIN, vector2_scale(position, SCALE), 2.0f, BLACK); // пружина (изображается в виде линии)
 }
 
+void draw_trail(void) {
+	glBegin(GL_LINE_STRIP);
+	glColor3d(0.863, 0.3, 0.4);
+	for (int i = 0; i <= last_idx; i++) {
+		Vector2 dot = trail[i];
+		glVertex2d(dot.x * SCALE, dot.y * SCALE);
+	}
+	glEnd();
+}
+
+void record_trail(void) {
+	if (last_idx == MAX_TRAIL - 1 & !trail_overflow) { // если массив точек только что переполнился
+		trail_overflow = true; // переключить состояние trail_overflow на true
+		printf("TrailOverflow: Increase the MAX_TRAIL to keep drawing the graph"); // вывести сообщение в консоль
+	}
+	if (trail_overflow) return; // прерывание функции при переполнении массива
+
+	Vector2 dot = position; // точка текущего местоположения, пкс
+	if (vector2_length(vector2_subtract(dot, trail[last_idx])) * SCALE >= 1.0) { // если расстояние между текущей и предыдущей точкой больше или равно 1 пикселю (оптимизация), то записываем эту точку
+		last_idx++;
+		trail[last_idx] = dot;
+	}
+}
+
 void display(void) {
 	glClear(GL_COLOR_BUFFER_BIT); // очищаем цветовой буфер
+
+	record_trail(); // записываем текущее положение груза для отрисовки графика движения маятника
+	draw_trail(); // отрисовка следа груза, то есть графика движения маятника
 
 	set_coordinate_system(); // устанавливаем систему координат
 	set_pendulum(); // устанавливаем маятник
@@ -188,7 +227,8 @@ void physics_process(int value) {
 }
 
 int main(int argc, char** argv) {
-	position = (Vector2){ R * sin(phi), -R * cos(phi) };
+	position = (Vector2){ R * sin(phi), -R * cos(phi) }; // исходное положение груза после растяжения/сжатия пружины и отклонения маятника
+	trail[0] = position; // запоминаем это положение
 
 	glutInit(&argc, argv);
 	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
