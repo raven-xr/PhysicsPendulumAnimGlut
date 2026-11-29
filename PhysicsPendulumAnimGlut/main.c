@@ -52,8 +52,10 @@ bool trail_overflow = false; // переполнен ли массив?
 const double m = 0.5; // масса груза, кг
 const double g = 9.8; // ускорение свободного падения, м/с^2
 
-Vector2 velocity = { 0.0, 0.0 }; // скорость груза, м/с^2
+Vector2 velocity = { 0.0, 0.0 }; // скорость груза, м/с
 Vector2 position; // положение груза, м (впервые определяется в main())
+
+unsigned int time = 0; // время, прошедшее в симуляции, мс
 
 const double phi = PI / 3; // отклонение груза от исходного положения, рад
 
@@ -173,6 +175,13 @@ void set_pendulum(void) {
 	draw_line_v(ORIGIN, vector2_scale(position, SCALE), 2.0f, BLACK); // пружина (изображается в виде линии)
 }
 
+void draw_time(void) {
+	Vector2 topleft_corner = { -620.0, 320.0 };
+	char time_str[32];
+	snprintf(time_str, 32, "T = %.3f s", time / 1000.0);
+	draw_text_v(topleft_corner, GLUT_BITMAP_TIMES_ROMAN_24, time_str);
+}
+
 void draw_trail(void) {
 	glBegin(GL_LINE_STRIP);
 	glColor3d(CRIMSON.r, CRIMSON.g, CRIMSON.b);
@@ -205,6 +214,7 @@ void display(void) {
 
 	set_coordinate_system(); // устанавливаем систему координат
 	set_pendulum(); // устанавливаем маятник
+	draw_time(); // показываем прошедшее в симуляции время
 
 	glutSwapBuffers(); // переключаем буфер
 }
@@ -224,6 +234,7 @@ void physics_process(int value) {
 	velocity = vector2_add(velocity, vector2_scale(acceleration, DELTA_TIME / 1000.0)); // изменение скорости: v = v0 + at
 	position = vector2_add(position, vector2_scale(velocity, DELTA_TIME / 1000.0)); // изменение положения: x(t) = x0 + vxt, y(t) = y0 + vyt
 
+	time += DELTA_TIME; // увеличиваем значение, прошедшего в симуляции времени
 	glutPostRedisplay(); // запрашиваем перерисовку
 	glutTimerFunc(DELTA_TIME, physics_process, value); // повторный запуск физики
 }
