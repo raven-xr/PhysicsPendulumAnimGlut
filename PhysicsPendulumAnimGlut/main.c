@@ -69,24 +69,24 @@ const double b = 0.47; // коэффицент сопротивления сре
 
 
 // Функции векторной математики
-Vector2 vector2_add(Vector2 vector_1, Vector2 vector_2) {
+Vector2 Vector2_add(Vector2 vector_1, Vector2 vector_2) {
 	return (Vector2){ vector_1.x + vector_2.x, vector_1.y + vector_2.y };
 }
 
-Vector2 vector2_subtract(Vector2 vector_1, Vector2 vector_2) {
+Vector2 Vector2_subtract(Vector2 vector_1, Vector2 vector_2) {
 	return (Vector2) { vector_1.x - vector_2.x, vector_1.y - vector_2.y };
 }
 
-Vector2 vector2_scale(Vector2 vector, double scale) {
+Vector2 Vector2_scale(Vector2 vector, double scale) {
 	return (Vector2){ vector.x * scale, vector.y * scale };
 }
 
-double vector2_length(Vector2 vector) {
+double Vector2_length(Vector2 vector) {
 	return sqrt(pow(vector.x, 2.0) + pow(vector.y, 2.0));
 }
 
-Vector2 vector2_normalize(Vector2 vector) {
-	return vector2_scale(vector, 1.0 / vector2_length(vector));
+Vector2 Vector2_normalize(Vector2 vector) {
+	return Vector2_scale(vector, 1.0 / Vector2_length(vector));
 }
 
 
@@ -165,15 +165,15 @@ void set_coordinate_system(void) {
 		snprintf(str_value, 64, "%.0f", i / SCALE * 100); // перевод координаты риски из пкс в см
 		draw_text_v((Vector2){ 14.0, i - 3.0 }, GLUT_BITMAP_TIMES_ROMAN_10, str_value); // подписывание риски
 
-		draw_text_v(vector2_add(x_right, (Vector2){ -70.0, 20.0 }), GLUT_BITMAP_TIMES_ROMAN_24, "x, cm"); // подписывание оси OX
-		draw_text_v(vector2_add(y_top, (Vector2){ -70.0, -25.0 }), GLUT_BITMAP_TIMES_ROMAN_24, "y, cm"); // подписывание оси OY
+		draw_text_v(Vector2_add(x_right, (Vector2){ -70.0, 20.0 }), GLUT_BITMAP_TIMES_ROMAN_24, "x, cm"); // подписывание оси OX
+		draw_text_v(Vector2_add(y_top, (Vector2){ -70.0, -25.0 }), GLUT_BITMAP_TIMES_ROMAN_24, "y, cm"); // подписывание оси OY
 	}
 }
 
 void set_pendulum(void) {
-	draw_circle_v(vector2_scale(ANCHOR, SCALE), 9.0, DARKTEAL, 16); // точка подвеса
-	draw_circle_v(vector2_scale(position, SCALE), 15.0, DARKGRAY, 32); // груз
-	draw_line_v(vector2_scale(ANCHOR, SCALE), vector2_scale(position, SCALE), 2.0f, BLACK); // пружина (изображается в виде линии)
+	draw_circle_v(Vector2_scale(ANCHOR, SCALE), 9.0, DARKTEAL, 16); // точка подвеса
+	draw_circle_v(Vector2_scale(position, SCALE), 15.0, DARKGRAY, 32); // груз
+	draw_line_v(Vector2_scale(ANCHOR, SCALE), Vector2_scale(position, SCALE), 2.0f, BLACK); // пружина (изображается в виде линии)
 }
 
 void draw_time(void) {
@@ -201,7 +201,7 @@ void record_trail(void) {
 	if (trail_overflow) return; // прерывание функции при переполнении массива
 
 	Vector2 dot = position; // точка текущего местоположения, пкс
-	if (vector2_length(vector2_subtract(dot, trail[last_idx])) * SCALE >= 1.0) { // если расстояние между текущей и предыдущей точкой больше или равно 1 пикселю (оптимизация), то записываем эту точку
+	if (Vector2_length(Vector2_subtract(dot, trail[last_idx])) * SCALE >= 1.0) { // если расстояние между текущей и предыдущей точкой больше или равно 1 пикселю (оптимизация), то записываем эту точку
 		last_idx++;
 		trail[last_idx] = dot;
 	}
@@ -221,19 +221,19 @@ void display(void) {
 }
 
 void physics_process(int value) {
-	Vector2 spring = vector2_subtract(position, ANCHOR); // координаты вектора, соединяющего точку подвеса с грузом
-	Vector2 spring_dir = vector2_normalize(spring); // единичная направляющая пружины
-	double len = vector2_length(spring); // длина пружины
+	Vector2 spring = Vector2_subtract(position, ANCHOR); // координаты вектора, соединяющего точку подвеса с грузом
+	Vector2 spring_dir = Vector2_normalize(spring); // единичная направляющая пружины
+	double len = Vector2_length(spring); // длина пружины
 	
 	Vector2 gravity = { 0.0, -m * g }; // сила тяжести: F = mg
-	Vector2 spring_force = vector2_scale(spring_dir, -k * (len - R0)); // сила упругости: F = -kx (закон Гука)
-	Vector2 damping = vector2_scale(velocity, -b); // сила сопротивления среды (затухания колебаний): F = -bv
+	Vector2 spring_force = Vector2_scale(spring_dir, -k * (len - R0)); // сила упругости: F = -kx (закон Гука)
+	Vector2 damping = Vector2_scale(velocity, -b); // сила сопротивления среды (затухания колебаний): F = -bv
 
-	Vector2 total_force = vector2_add(vector2_add(gravity, spring_force), damping); // равнодействующая сила: F = F1 + F2 + ... + Fn
-	Vector2 acceleration = vector2_scale(total_force, 1.0 / m); // ускорение: a = F/m (второй закон Ньютона)
+	Vector2 total_force = Vector2_add(Vector2_add(gravity, spring_force), damping); // равнодействующая сила: F = F1 + F2 + ... + Fn
+	Vector2 acceleration = Vector2_scale(total_force, 1.0 / m); // ускорение: a = F/m (второй закон Ньютона)
 
-	velocity = vector2_add(velocity, vector2_scale(acceleration, DELTA_TIME / 1000.0)); // изменение скорости: v = v0 + at
-	position = vector2_add(position, vector2_scale(velocity, DELTA_TIME / 1000.0)); // изменение положения: x(t) = x0 + vxt, y(t) = y0 + vyt
+	velocity = Vector2_add(velocity, Vector2_scale(acceleration, DELTA_TIME / 1000.0)); // изменение скорости: v = v0 + at
+	position = Vector2_add(position, Vector2_scale(velocity, DELTA_TIME / 1000.0)); // изменение положения: x(t) = x0 + vxt, y(t) = y0 + vyt
 
 	time += DELTA_TIME; // увеличиваем значение, прошедшего в симуляции времени
 	glutPostRedisplay(); // запрашиваем перерисовку
@@ -241,7 +241,7 @@ void physics_process(int value) {
 }
 
 int main(int argc, char** argv) {
-	position = vector2_add(ANCHOR, (Vector2){ R * sin(phi), -R * cos(phi) }); // исходное положение груза после растяжения/сжатия пружины и отклонения маятника
+	position = Vector2_add(ANCHOR, (Vector2){ R * sin(phi), -R * cos(phi) }); // исходное положение груза после растяжения/сжатия пружины и отклонения маятника
 	trail[0] = position; // запоминаем это положение
 
 	glutInit(&argc, argv);
