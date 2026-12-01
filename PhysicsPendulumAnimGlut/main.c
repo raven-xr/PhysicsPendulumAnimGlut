@@ -33,7 +33,7 @@ typedef struct Color {
 
 
 // Параметры программы
-const char NAME[] = "Animation"; // название программы
+const char NAME[] = "Complex Pendulum Animation"; // название программы
 
 const unsigned int DELTA_TIME = 16; // дельтатайм, мс
 const double SCALE = 300.0; // масштаб, пкс/м
