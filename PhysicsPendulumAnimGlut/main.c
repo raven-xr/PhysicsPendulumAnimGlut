@@ -43,6 +43,7 @@ const int WINDOW_WIDTH = 1280; // ширина окна, пкс
 const int WINDOW_HEIGHT = 720; // высота окна, пкс
 
 const Vector2 ORIGIN = { 0.0, 0.0 }; // начало координат, м
+const Vector2 ANCHOR = { 0.5, 1.0 }; // координаты точки подвеса, м
 
 Vector2 trail[MAX_TRAIL]; // массив точек, в которых был груз (для отрисовки графика)
 int last_idx = 0; // индекс последней точки
@@ -170,9 +171,9 @@ void set_coordinate_system(void) {
 }
 
 void set_pendulum(void) {
-	draw_circle_v(ORIGIN, 9.0, DARKTEAL, 16); // точка подвеса
+	draw_circle_v(vector2_scale(ANCHOR, SCALE), 9.0, DARKTEAL, 16); // точка подвеса
 	draw_circle_v(vector2_scale(position, SCALE), 15.0, DARKGRAY, 32); // груз
-	draw_line_v(ORIGIN, vector2_scale(position, SCALE), 2.0f, BLACK); // пружина (изображается в виде линии)
+	draw_line_v(vector2_scale(ANCHOR, SCALE), vector2_scale(position, SCALE), 2.0f, BLACK); // пружина (изображается в виде линии)
 }
 
 void draw_time(void) {
@@ -220,7 +221,7 @@ void display(void) {
 }
 
 void physics_process(int value) {
-	Vector2 spring = position; // координаты пружины
+	Vector2 spring = vector2_subtract(position, ANCHOR); // координаты вектора, соединяющего точку подвеса с грузом
 	Vector2 spring_dir = vector2_normalize(spring); // единичная направляющая пружины
 	double len = vector2_length(spring); // длина пружины
 	
@@ -240,7 +241,7 @@ void physics_process(int value) {
 }
 
 int main(int argc, char** argv) {
-	position = (Vector2){ R * sin(phi), -R * cos(phi) }; // исходное положение груза после растяжения/сжатия пружины и отклонения маятника
+	position = vector2_add(ANCHOR, (Vector2){ R * sin(phi), -R * cos(phi) }); // исходное положение груза после растяжения/сжатия пружины и отклонения маятника
 	trail[0] = position; // запоминаем это положение
 
 	glutInit(&argc, argv);
