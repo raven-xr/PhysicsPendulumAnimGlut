@@ -42,7 +42,6 @@ const double SEGMENT = 20.0; // расстояние между рисками �
 const int WINDOW_WIDTH = 1280; // ширина окна, пкс
 const int WINDOW_HEIGHT = 720; // высота окна, пкс
 
-const Vector2 ORIGIN = { 0.0, 0.0 }; // начало координат, м
 const Vector2 ANCHOR = { 0.5, 1.0 }; // координаты точки подвеса, м
 
 Vector2 trail[MAX_TRAIL]; // массив точек, в которых был груз (для отрисовки графика)
@@ -138,7 +137,7 @@ void set_coordinate_system(void) {
 	double leftmost_mark = (int)(x_left.x / segment_length) * segment_length; // расположение самой левой риски на оси OX
 	double rightmost_mark = (int)(x_right.x / segment_length) * segment_length; // расположение самой правой риски на оси OX
 	for (double i = leftmost_mark; i <= rightmost_mark; i += segment_length) { 
-		if (i == ORIGIN.x) continue; // не рисовать риску на начале координат
+		if (i == 0.0) continue; // не рисовать риску на начале координат
 		if (fabs(WINDOW_WIDTH / 2 - i) < segment_length / 2) continue; // расстояние до края окна должно быть не менее половины длины риски
 
 		Vector2 start_pos = { i, 6.0 }; // координаты верхней вершины риски
@@ -154,7 +153,7 @@ void set_coordinate_system(void) {
 	double topmost_mark = (int)(y_top.y / segment_length) * segment_length; // расположение самой верхней риски на оси OY
 	double downmost_mark = (int)(y_down.y / segment_length) * segment_length; // расположение самой нижней риски на оси OY
 	for (double i = downmost_mark; i <= topmost_mark; i += segment_length) {
-		if (i == ORIGIN.y) continue; // не рисовать риску на начале координат
+		if (i == 0.0) continue; // не рисовать риску на начале координат
 		if (fabs(WINDOW_HEIGHT / 2 - i) < segment_length / 2) continue; // расстояние до края окна должно быть не менее половины длины риски
 
 		Vector2 start_pos = { -6.0, i }; // координаты левой вершины риски
