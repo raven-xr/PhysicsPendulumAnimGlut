@@ -9,11 +9,11 @@
 
 #define MAX_TRAIL 500000
 
-#define BLACK (Color){ 0.0, 0.0, 0.0 }
-#define DARKGRAY (Color){ 0.15, 0.15, 0.15 }
-#define GRAY (Color){ 0.502, 0.502, 0.502 }
-#define DARKTEAL (Color){ 0.0, 0.25, 0.25 }
-#define CRIMSON (Color){ 0.863, 0.078, 0.235 }
+#define BLACK (Color) { 0.0, 0.0, 0.0 }
+#define DARKGRAY (Color) { 0.15, 0.15, 0.15 }
+#define GRAY (Color) { 0.502, 0.502, 0.502 }
+#define DARKTEAL (Color) { 0.0, 0.25, 0.25 }
+#define CRIMSON (Color) { 0.863, 0.078, 0.235 }
 
 
 
@@ -35,14 +35,14 @@ typedef struct Color {
 // Параметры программы
 const char NAME[] = "Animation"; // название программы
 
-const unsigned int DELTA_TIME = 16; // дельтатайм, мс (>= frametime)
+const unsigned int DELTA_TIME = 16; // дельтатайм, мс
 const double SCALE = 300.0; // масштаб, пкс/м
 const double SEGMENT = 20.0; // расстояние между рисками на осях, см
 
 const int WINDOW_WIDTH = 1280; // ширина окна, пкс
 const int WINDOW_HEIGHT = 720; // высота окна, пкс
 
-const Vector2 ANCHOR = { 0.5, 1.0 }; // координаты точки подвеса, м
+const Vector2 ANCHOR = { 0.0, 0.0 }; // координаты точки подвеса, м
 
 Vector2 trail[MAX_TRAIL]; // массив точек, в которых был груз (для отрисовки графика)
 int last_idx = 0; // индекс последней точки
@@ -69,7 +69,7 @@ const double b = 0.47; // коэффицент сопротивления сре
 
 // Функции векторной математики
 Vector2 Vector2_add(Vector2 vector_1, Vector2 vector_2) {
-	return (Vector2){ vector_1.x + vector_2.x, vector_1.y + vector_2.y };
+	return (Vector2) { vector_1.x + vector_2.x, vector_1.y + vector_2.y };
 }
 
 Vector2 Vector2_subtract(Vector2 vector_1, Vector2 vector_2) {
@@ -77,7 +77,7 @@ Vector2 Vector2_subtract(Vector2 vector_1, Vector2 vector_2) {
 }
 
 Vector2 Vector2_scale(Vector2 vector, double scale) {
-	return (Vector2){ vector.x * scale, vector.y * scale };
+	return (Vector2) { vector.x * scale, vector.y * scale };
 }
 
 double Vector2_length(Vector2 vector) {
@@ -146,7 +146,7 @@ void set_coordinate_system(void) {
 		
 		char str_value[64]; // строка, куда будет сохранена кордината риски, см
 		snprintf(str_value, 64, "%.0f", i / segment_length * SEGMENT); // перевод координаты риски из пкс в см
-		draw_text_v((Vector2){ i - 6.0, -18.0 }, GLUT_BITMAP_TIMES_ROMAN_10, str_value); // подписывание риски
+		draw_text_v((Vector2) { i - 6.0, -18.0 }, GLUT_BITMAP_TIMES_ROMAN_10, str_value); // подписывание риски
 	}
 	
 	// Отрисовка рисок на оси OY
@@ -162,10 +162,10 @@ void set_coordinate_system(void) {
 
 		char str_value[64]; // строка, куда будет сохранена кордината риски, см
 		snprintf(str_value, 64, "%.0f", i / SCALE * 100); // перевод координаты риски из пкс в см
-		draw_text_v((Vector2){ 14.0, i - 3.0 }, GLUT_BITMAP_TIMES_ROMAN_10, str_value); // подписывание риски
+		draw_text_v((Vector2) { 14.0, i - 3.0 }, GLUT_BITMAP_TIMES_ROMAN_10, str_value); // подписывание риски
 
-		draw_text_v(Vector2_add(x_right, (Vector2){ -70.0, 20.0 }), GLUT_BITMAP_TIMES_ROMAN_24, "x, cm"); // подписывание оси OX
-		draw_text_v(Vector2_add(y_top, (Vector2){ -70.0, -25.0 }), GLUT_BITMAP_TIMES_ROMAN_24, "y, cm"); // подписывание оси OY
+		draw_text_v(Vector2_add(x_right, (Vector2) { -70.0, 20.0 }), GLUT_BITMAP_TIMES_ROMAN_24, "x, cm"); // подписывание оси OX
+		draw_text_v(Vector2_add(y_top, (Vector2) { -70.0, -25.0 }), GLUT_BITMAP_TIMES_ROMAN_24, "y, cm"); // подписывание оси OY
 	}
 }
 
@@ -240,7 +240,7 @@ void physics_process(int value) {
 }
 
 int main(int argc, char** argv) {
-	position = Vector2_add(ANCHOR, (Vector2){ R * sin(phi), -R * cos(phi) }); // исходное положение груза после растяжения/сжатия пружины и отклонения маятника
+	position = Vector2_add(ANCHOR, (Vector2) { R * sin(phi), -R * cos(phi) }); // исходное положение груза после растяжения/сжатия пружины и отклонения маятника
 	trail[0] = position; // запоминаем это положение
 
 	glutInit(&argc, argv);
