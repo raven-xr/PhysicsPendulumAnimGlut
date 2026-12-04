@@ -37,36 +37,38 @@ typedef struct Color {
 const char NAME[] = "PhysicsPendulumAnimGlut"; // название программы
 
 const unsigned int DELTA_TIME = 17; // дельтатайм, мс
-const double SCALE = 300.0; // масштаб, пкс/м
-const double SEGMENT = 20.0; // расстояние между рисками на осях, см
 
 const int WINDOW_WIDTH = 1280; // ширина окна, пкс
 const int WINDOW_HEIGHT = 720; // высота окна, пкс
 
-const Vector2 ANCHOR = { 0.0, 0.0 }; // координаты точки подвеса, м
-
 Vector2 trail[MAX_TRAIL]; // массив точек, в которых был груз (для отрисовки графика)
 int last_idx = 0; // индекс последней точки
 bool trail_overflow = false; // переполнен ли массив?
-
-const bool active_target_time = true; // активация целевого времени
-const unsigned int target_time = 1923; // целевое время, по достижении которого симуляция останавливается, мс
-
-// Параметры физической модели
-const double m = 0.5; // масса груза, кг
-const double g = 9.8; // ускорение свободного падения, м/с^2
 
 Vector2 force = { 0.0, 0.0 }; // равнодействующая сила, Н
 Vector2 acceleration = { 0.0, 0.0 }; // ускорение, м/с^2
 Vector2 velocity = { 0.0, 0.0 }; // скорость груза, м/с
 Vector2 position; // положение груза, м (впервые определяется в main())
 
-unsigned int time = 0; // время, прошедшее в симуляции, мс
+unsigned int time = 0; // секундомер; время, прошедшее в симуляции, мс
+
+// Параметры визуализации
+const Vector2 ANCHOR = { 0.0, 0.0 }; // координаты точки подвеса, м
+
+const double SCALE = 300.0; // масштаб, пкс/м
+const double SEGMENT = 20.0; // расстояние между рисками на осях, см
+
+const bool active_target_time = false; // активация целевого времени
+const unsigned int target_time = 1000; // целевое время; время, по достижении которого симуляция останавливается, мс
+
+// Параметры физической модели
+const double m = 0.5; // масса груза, кг
+const double g = 9.8; // ускорение свободного падения, м/с^2
 
 const double phi = PI / 3; // отклонение груза от исходного положения, рад
 
-const double R = 0.25; // длина растянужтой (сжатой) пружны, м
-const double R0 = 0.5; // сосбтвенная длина пружины, м
+const double R = 0.25; // длина пружины после растяжения (сжатия), м
+const double R0 = 0.5; // собственная длина пружины, м
 const double k = 150.0; // жёсткость пружины, Н/м
 
 const double b = 0.47; // коэффицент сопротивления среды при малых скоростях, кг/с
@@ -286,7 +288,7 @@ int main(int argc, char** argv) {
 	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
 
 	glutInitWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
-	glutInitWindowPosition(360, 360);
+	glutInitWindowPosition(360, 180);
 
 	glutCreateWindow(NAME);
 	glClearColor(0.78f, 0.78f, 0.78f, 1.0f); // цвет, которым очищается буфер перед отрисовкой
