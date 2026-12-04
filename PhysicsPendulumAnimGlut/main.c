@@ -34,7 +34,7 @@ typedef struct Color {
 
 
 // Параметры программы
-const char NAME[] = "Complex Pendulum Animation"; // название программы
+const char NAME[] = "PhysicsPendulumAnimGlut"; // название программы
 
 const unsigned int DELTA_TIME = 17; // дельтатайм, мс
 const double SCALE = 300.0; // масштаб, пкс/м
@@ -49,6 +49,9 @@ Vector2 trail[MAX_TRAIL]; // массив точек, в которых был �
 int last_idx = 0; // индекс последней точки
 bool trail_overflow = false; // переполнен ли массив?
 
+const bool active_target_time = true; // активация целевого времени
+const unsigned int target_time = 1923; // целевое время, по достижении которого симуляция останавливается, мс
+
 // Параметры физической модели
 const double m = 0.5; // масса груза, кг
 const double g = 9.8; // ускорение свободного падения, м/с^2
@@ -60,13 +63,10 @@ Vector2 position; // положение груза, м (впервые опре�
 
 unsigned int time = 0; // время, прошедшее в симуляции, мс
 
-const bool active_target_time = false; // активация целевого времени
-const unsigned int target_time = 0; // целевое время, по достижении которого симуляция останавливается, мс
-
 const double phi = PI / 3; // отклонение груза от исходного положения, рад
 
 const double R = 0.25; // длина растянужтой (сжатой) пружны, м
-const double R0 = 0.5; // длина пружины в покое, м
+const double R0 = 0.5; // сосбтвенная длина пружины, м
 const double k = 150.0; // жёсткость пружины, Н/м
 
 const double b = 0.47; // коэффицент сопротивления среды при малых скоростях, кг/с
@@ -190,7 +190,6 @@ void draw_parameters(void) {
 	Vector2 equal_sign_column = { -580.0, 326.0 }; // колонка со знакам равно
 	Vector2 values_sign_column = { -565.0, 326.0 }; // колонка со знаками чисел
 	Vector2 values_column = { -550.0, 326.0 }; // колонка с модулями значений параметров
-	Vector2 units_column = { -450.0, 326.0 }; // колонка с единицами измерения
 
 	void* font = GLUT_BITMAP_HELVETICA_18; // указатель на шрифт Times New Roman 24
 	char* parameters[PARAMETERS_ARRAY_SIZE] = {"F_x", "F_y", "a_x", "a_y", "v_x", "v_y", "x", "y", "len", "phi", "T"}; // массив названий параметров
@@ -255,7 +254,9 @@ void display(void) {
 }
 
 void physics_process(int value) {
-	if (active_target_time & time >= target_time) return;
+	if (active_target_time & (time == target_time)) return;
+	unsigned int dt = DELTA_TIME;
+	if (active_target_time & (time + dt > target_time)) dt = target_time - time; // изменение Delta time, чтобы после текущего вычисления было достигнуто ровно target_time
 
 	Vector2 spring = Vector2_subtract(position, ANCHOR); // координаты вектора, соединяющего точку подвеса с грузом
 	Vector2 spring_dir = Vector2_normalize(spring); // единичная направляющая пружины
@@ -268,11 +269,11 @@ void physics_process(int value) {
 	force = Vector2_add(Vector2_add(gravity, spring_force), damping); // равнодействующая сила: F = F1 + F2 + ... + Fn
 	acceleration = Vector2_scale(force, 1.0 / m); // ускорение: a = F/m (второй закон Ньютона)
 
-	velocity = Vector2_add(velocity, Vector2_scale(acceleration, DELTA_TIME / 1000.0)); // изменение скорости: v = v0 + at
-	position = Vector2_add(position, Vector2_scale(velocity, DELTA_TIME / 1000.0)); // изменение положения: x(t) = x0 + vxt, y(t) = y0 + vyt
+	velocity = Vector2_add(velocity, Vector2_scale(acceleration, dt / 1000.0)); // изменение скорости: v = v0 + at
+	position = Vector2_add(position, Vector2_scale(velocity, dt / 1000.0)); // изменение положения: x(t) = x0 + vxt, y(t) = y0 + vyt
 
 	record_trail(); // записываем текущее положение груза для отрисовки графика движения маятника
-	time += DELTA_TIME; // увеличиваем значение, прошедшего в симуляции времени
+	time += dt; // увеличиваем значение, прошедшего в симуляции времени
 	glutPostRedisplay(); // запрашиваем перерисовку
 	glutTimerFunc(DELTA_TIME, physics_process, value); // повторный запуск физики
 }
