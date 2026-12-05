@@ -194,7 +194,7 @@ void draw_parameters(void) {
 	Vector2 values_sign_column = { -565.0, 326.0 }; // колонка со знаками чисел
 	Vector2 values_column = { -550.0, 326.0 }; // колонка с модулями значений параметров
 
-	void* font = GLUT_BITMAP_HELVETICA_18; // указатель на шрифт Times New Roman 24
+	void* font = GLUT_BITMAP_HELVETICA_18; // указатель на шрифт Helvetica 18
 	char* parameters[PARAMETERS_ARRAY_SIZE] = {"F_x", "F_y", "a_x", "a_y", "v_x", "v_y", "x", "y", "len", "phi", "T"}; // массив названий параметров
 	double values[PARAMETERS_ARRAY_SIZE] = { // массив значений параметров
 		force.x,
