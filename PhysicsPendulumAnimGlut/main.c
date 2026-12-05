@@ -345,7 +345,7 @@ int main(int argc, char** argv) {
 	glClearColor(0.78f, 0.78f, 0.78f, 1.0f); // цвет, которым очищается буфер перед отрисовкой
 
 	glutDisplayFunc(display); // регистрация функции отрисовки
-	glutTimerFunc(DELTA_TIME, physics_process, 0); // запуск физики
+	glutTimerFunc(DELTA_TIME, physics_process, 665); // запуск физики
 	
 	// устанавливаем систему координат: от -640.0 до 640.0 по оси OX; от -360.0 до 360.0 по оси OY
 	gluOrtho2D(-WINDOW_WIDTH / 2.0, WINDOW_WIDTH / 2.0, - WINDOW_HEIGHT / 2.0, WINDOW_HEIGHT / 2.0);
