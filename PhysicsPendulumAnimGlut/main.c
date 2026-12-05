@@ -6,9 +6,10 @@
 
 
 #define PI 3.141592653589793
+#define E 2.718281828459045
 
-#define MAX_TRAIL 500000
-#define PARAMETERS_ARRAY_SIZE 11
+#define MAX_TRAIL 500000 // максимальная длина траектории движения
+#define PARAMETERS_ARRAY_SIZE 11 // количество параметров, отображающихся в левом верхнем углу (не менять без изменения функции draw_parameters())
 
 #define BLACK (Color) { 0.0, 0.0, 0.0 }
 #define DARKGRAY (Color) { 0.15, 0.15, 0.15 }
@@ -114,9 +115,9 @@ void draw_line_v(Vector2 start_pos, Vector2 end_pos, float thickness, Color colo
 }
 
 void draw_circle_v(Vector2 position, double radius, Color color, int N) {
-	glColor3d(color.r, color.g, color.b); // устанавливаем цвет отрисовки
+	glColor3d(color.r, color.g, color.b);
 
-	glBegin(GL_POLYGON); // рисуем многоугольник
+	glBegin(GL_POLYGON);
 	for (int i = 0; i < N; i++) {
 		glVertex2d(position.x + radius * cos(2 * PI * i / N), position.y + radius * sin(2 * PI * i / N));
 	}
@@ -133,7 +134,7 @@ void draw_text_v(Vector2 position, void* font, const char* string) {
 
 
 
-// Основные функции программы
+// Вспомогательные функции программы
 void set_coordinate_system(void) {
 	Vector2 x_left = { -WINDOW_WIDTH / 2.0, 0.0 }; // координаты левой вершины оси OX
 	Vector2 x_right = { WINDOW_WIDTH / 2.0, 0.0 }; // координаты правой вершины оси OX
@@ -243,6 +244,52 @@ void record_trail(void) {
 	}
 }
 
+
+
+// Функции тестирования (см. гл. 5 поясн. записки)
+void test_1(void) {
+	double y0 = ANCHOR.y - R0 - m * g / k;
+	double A = R0 + m * g / k - R;
+	double beta = b / (2 * m);
+	double omega0 = sqrt(k / m);
+	double omega = sqrt(pow(omega0, 2.0) - pow(beta, 2.0));
+
+	double y = y0 + A * pow(E, -beta * time / 1000.0) * cos(omega * time / 1000.0);
+	printf("\tT = %.3f\tExpected: y = %f\t\tReal: y = %f\n", time / 1000.0, y, position.y);
+}
+
+void test_2(void) {
+	double x0 = ANCHOR.x;
+	double A = R * sin(phi);
+	double beta = b / (2 * m);
+	double l = Vector2_length(Vector2_subtract(position, ANCHOR));
+	double omega0 = sqrt(g / l);
+	double omega = sqrt(pow(omega0, 2.0) - pow(beta, 2.0));
+
+	double x = x0 + A * pow(E, -beta * time / 1000.0) * cos(omega * time / 1000.0);
+	printf("\tT = %.3f\tExpected: x = %f\t\tReal: x = %f\n", time / 1000.0, x, position.x);
+}
+
+void test_3(void) {
+	double y_ravn = ANCHOR.y - R0 - m * g / k;
+	double h = position.y - y_ravn;
+	double E_podnyat = m * g * h;
+
+	double l = Vector2_length(Vector2_subtract(position, ANCHOR));
+	double delta_l = R0 - l;
+	double E_pruzhini = k * pow(delta_l, 2.0) / 2;
+
+	double v = Vector2_length(velocity);
+	double E_kin = m * pow(v, 2.0) / 2;
+
+	double E_full = E_podnyat + E_pruzhini + E_kin;
+	printf("\tT = %.3f\tE = %.3f\tE_podnyat = %.3f\tE_pruzhini = %.3f\tE_kin = %.3f\n", time / 1000.0, E_full, E_podnyat, E_pruzhini, E_kin);
+}
+
+
+
+
+// Основные функции программы
 void display(void) {
 	glClear(GL_COLOR_BUFFER_BIT); // очищаем цветовой буфер
 
@@ -278,6 +325,10 @@ void physics_process(int value) {
 	time += dt; // увеличиваем значение, прошедшего в симуляции времени
 	glutPostRedisplay(); // запрашиваем перерисовку
 	glutTimerFunc(DELTA_TIME, physics_process, value); // повторный запуск физики
+
+	//test_1();
+	//test_2();
+	//test_3();
 }
 
 int main(int argc, char** argv) {
