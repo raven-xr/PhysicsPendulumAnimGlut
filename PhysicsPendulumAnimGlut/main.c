@@ -257,7 +257,7 @@ void draw_parameters(void) {
 		position.x,
 		position.y,
 		Vector2_length(Vector2_subtract(position, ANCHOR)),
-		Vector2_angle((Vector2) { 0.0, -1.0 }, Vector2_subtract(position, ANCHOR)),
+		(position.x < 0 ? -1 : 1) * Vector2_angle((Vector2) { 0.0, -1.0 }, Vector2_subtract(position, ANCHOR)),
 		time / 1000.0
 	};
 	char values_str[PARAMETERS_ARRAY_SIZE][64]; // массив строковых значений модулей параметров
