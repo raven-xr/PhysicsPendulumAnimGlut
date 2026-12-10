@@ -9,7 +9,7 @@
 #define E 2.718281828459045
 
 #define MAX_TRAIL 500000 // максимальная длина траектории движения
-#define PARAMETERS_ARRAY_SIZE 11 // количество параметров, отображающихся в левом верхнем углу (не менять без изменения функции draw_parameters())
+#define PARAMETERS_ARRAY_SIZE 14 // количество параметров, отображающихся в левом верхнем углу (не менять без изменения функции draw_parameters())
 
 #define BLACK (Color) { 0.0, 0.0, 0.0 }
 #define DARKGRAY (Color) { 0.15, 0.15, 0.15 }
@@ -46,11 +46,6 @@ Vector2 trail[MAX_TRAIL]; // массив точек, в которых был �
 int last_idx = 0; // индекс последней точки
 bool trail_overflow = false; // переполнен ли массив?
 
-Vector2 force = { 0.0, 0.0 }; // равнодействующая сила, Н
-Vector2 acceleration = { 0.0, 0.0 }; // ускорение, м/с^2
-Vector2 velocity = { 0.0, 0.0 }; // скорость груза, м/с
-Vector2 position; // положение груза, м (впервые определяется в main())
-
 unsigned int time = 0; // секундомер; время, прошедшее в симуляции, мс
 
 // Параметры визуализации
@@ -73,6 +68,15 @@ const double R0 = 0.5; // собственная длина пружины, м
 const double k = 150.0; // жёсткость пружины, Н/м
 
 const double b = 0.47; // коэффицент сопротивления среды при малых скоростях, кг/с
+
+double full_energy; // полная механическая энергия, Дж (впервые вычисляется в main())
+double kinetic_energy; // кинетическая энергия, Дж (впервые вычисляется в main())
+double potential_energy; // потенциальная энергия, Дж (впервые вычисляется в main())
+
+Vector2 force = { 0.0, 0.0 }; // равнодействующая сила, Н
+Vector2 acceleration = { 0.0, 0.0 }; // ускорение, м/с^2
+Vector2 velocity = { 0.0, 0.0 }; // скорость груза, м/с
+Vector2 position; // положение груза, м (впервые вычисляется в main())
 
 
 
@@ -99,6 +103,50 @@ Vector2 Vector2_normalize(Vector2 vector) {
 
 double Vector2_angle(Vector2 vector_1, Vector2 vector_2) {
 	return acos((vector_1.x * vector_2.x + vector_1.y * vector_2.y) / (sqrt(pow(vector_1.x, 2.0) + pow(vector_1.y, 2.0)) * sqrt(pow(vector_2.x, 2.0) + pow(vector_2.y, 2.0))));
+}
+
+
+
+// Функции вычисления некоторых величин
+Vector2 get_gravity(void) {
+	return (Vector2) { 0.0, -m * g }; // сила тяжести: F = mg
+}
+
+Vector2 get_spring_force(void) {
+	Vector2 spring = Vector2_subtract(position, ANCHOR); // координаты вектора, соединяющего точку подвеса с грузом
+	Vector2 spring_dir = Vector2_normalize(spring); // единичная направляющая пружины
+	double len = Vector2_length(spring); // длина пружины
+
+	Vector2 spring_force = Vector2_scale(spring_dir, -k * (len - R0)); // сила упругости: F = -kx (закон Гука)
+	
+	return spring_force;
+}
+
+Vector2 get_damping(void) {
+	return Vector2_scale(velocity, -b); // сила сопротивления среды (затухания колебаний): F = -bv
+}
+
+double get_kinetic_energy(void) {
+	double v = Vector2_length(velocity); // скалярное значение скорости
+	double E_k = m * pow(v, 2.0) / 2; // кинетическая энергия: E = mv^2/2
+	return E_k;
+}
+
+double get_potential_energy(void) {
+	double y_ravn = ANCHOR.y - R0 - m * g / k; // абсцисса точки равновесия маятника после подвешивания груза в покое
+	double h = position.y - y_ravn; // высота, на которой находится груз относительно точки равновесия
+	double E_1 = m * g * h; // потенциальная энергия, поднятого над землёй тела: E = mgh
+
+	double len = Vector2_length(Vector2_subtract(position, ANCHOR)); // длина пружины
+	double delta_l = R0 - len; // изменение длины
+	double E_2 = k * pow(delta_l, 2.0) / 2; // потенциальная энергия упругой деформации: E = kx^2/2
+	
+	double E_p = E_1 + E_2; // потенциальная энергия: E = mgh + kx^2/2
+	return E_p;
+}
+
+double get_full_energy(void) {
+	return get_kinetic_energy() + get_potential_energy(); // полная механическая энергия: E = E_k + E_p
 }
 
 
@@ -195,8 +243,11 @@ void draw_parameters(void) {
 	Vector2 values_column = { -550.0, 326.0 }; // колонка с модулями значений параметров
 
 	void* font = GLUT_BITMAP_HELVETICA_18; // указатель на шрифт Helvetica 18
-	char* parameters[PARAMETERS_ARRAY_SIZE] = {"F_x", "F_y", "a_x", "a_y", "v_x", "v_y", "x", "y", "len", "phi", "T"}; // массив названий параметров
+	char* parameters[PARAMETERS_ARRAY_SIZE] = {"E", "E_k", "E_p", "F_x", "F_y", "a_x", "a_y", "v_x", "v_y", "x", "y", "len", "phi", "T"}; // массив названий параметров
 	double values[PARAMETERS_ARRAY_SIZE] = { // массив значений параметров
+		full_energy,
+		kinetic_energy,
+		potential_energy,
 		force.x,
 		force.y,
 		acceleration.x,
@@ -246,7 +297,7 @@ void record_trail(void) {
 
 
 
-// Функции тестирования (см. гл. 5 поясн. записки)
+// Функции для тестирования (см. гл. 5 поясн. записки)
 void test_1(void) {
 	double y0 = ANCHOR.y - R0 - m * g / k;
 	double A = R0 + m * g / k - R;
@@ -271,21 +322,11 @@ void test_2(void) {
 }
 
 void test_3(void) {
-	double y_ravn = ANCHOR.y - R0 - m * g / k;
-	double h = position.y - y_ravn;
-	double E_podnyat = m * g * h;
-
-	double l = Vector2_length(Vector2_subtract(position, ANCHOR));
-	double delta_l = R0 - l;
-	double E_pruzhini = k * pow(delta_l, 2.0) / 2;
-
-	double v = Vector2_length(velocity);
-	double E_kin = m * pow(v, 2.0) / 2;
-
-	double E_full = E_podnyat + E_pruzhini + E_kin;
-	printf("\tT = %.3f\tE = %.3f\tE_podnyat = %.3f\tE_pruzhini = %.3f\tE_kin = %.3f\n", time / 1000.0, E_full, E_podnyat, E_pruzhini, E_kin);
+	double E_full = get_full_energy();
+	double E_k = get_kinetic_energy();
+	double E_p = get_potential_energy();
+	printf("\tT = %.3f\tE = %.3f\tE_podnyat = %.3f\tE_pruzhini = %.3f\tE_kin = %.3f\n", time / 1000.0, E_full, E_k, E_p);
 }
-
 
 
 
@@ -307,19 +348,19 @@ void physics_process(int value) {
 	unsigned int dt = DELTA_TIME;
 	if (active_target_time & (time + dt > target_time)) dt = target_time - time; // изменение Delta time, чтобы после текущего вычисления было достигнуто ровно target_time
 
-	Vector2 spring = Vector2_subtract(position, ANCHOR); // координаты вектора, соединяющего точку подвеса с грузом
-	Vector2 spring_dir = Vector2_normalize(spring); // единичная направляющая пружины
-	double len = Vector2_length(spring); // длина пружины
-	
-	Vector2 gravity = { 0.0, -m * g }; // сила тяжести: F = mg
-	Vector2 spring_force = Vector2_scale(spring_dir, -k * (len - R0)); // сила упругости: F = -kx (закон Гука)
-	Vector2 damping = Vector2_scale(velocity, -b); // сила сопротивления среды (затухания колебаний): F = -bv
+	Vector2 gravity = get_gravity(); // сила тяжести: F = mg
+	Vector2 spring_force = get_spring_force(); // сила упругости: F = -kx (закон Гука)
+	Vector2 damping = get_damping(); // сила сопротивления среды (затухания колебаний): F = -bv
 
 	force = Vector2_add(Vector2_add(gravity, spring_force), damping); // равнодействующая сила: F = F1 + F2 + ... + Fn
 	acceleration = Vector2_scale(force, 1.0 / m); // ускорение: a = F/m (второй закон Ньютона)
 
 	velocity = Vector2_add(velocity, Vector2_scale(acceleration, dt / 1000.0)); // изменение скорости: v = v0 + at
 	position = Vector2_add(position, Vector2_scale(velocity, dt / 1000.0)); // изменение положения: x(t) = x0 + vxt, y(t) = y0 + vyt
+
+	full_energy = get_full_energy(); // обновление значения полной механический энергии
+	kinetic_energy = get_kinetic_energy(); // обновление значения кинетической энергии
+	potential_energy = get_potential_energy(); // обновление значения потенциальной энергии
 
 	record_trail(); // записываем текущее положение груза для отрисовки графика движения маятника
 	time += dt; // увеличиваем значение, прошедшего в симуляции времени
@@ -334,6 +375,9 @@ void physics_process(int value) {
 int main(int argc, char** argv) {
 	position = Vector2_add(ANCHOR, (Vector2) { R * sin(phi), -R * cos(phi) }); // исходное положение груза после растяжения/сжатия пружины и отклонения маятника
 	trail[0] = position; // запоминаем это положение
+	full_energy = get_full_energy(); // исходная полная механическая энергия
+	kinetic_energy = get_kinetic_energy(); // исходная кинетическая энергия
+	potential_energy = get_potential_energy(); // исходная потенциальная энергия
 
 	glutInit(&argc, argv);
 	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
