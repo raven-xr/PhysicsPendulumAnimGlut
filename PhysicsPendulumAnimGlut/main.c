@@ -325,7 +325,7 @@ void test_3(void) {
 	double E_full = get_full_energy();
 	double E_k = get_kinetic_energy();
 	double E_p = get_potential_energy();
-	printf("\tT = %.3f\tE = %.3f\tE_podnyat = %.3f\tE_pruzhini = %.3f\tE_kin = %.3f\n", time / 1000.0, E_full, E_k, E_p);
+	printf("\tT = %.3f\tE_full = %.3f\tE_k = %.3f\tE_p = %.3f\n", time / 1000.0, E_full, E_k, E_p);
 }
 
 
@@ -367,6 +367,7 @@ void physics_process(int value) {
 	glutPostRedisplay(); // запрашиваем перерисовку
 	glutTimerFunc(DELTA_TIME, physics_process, value); // повторный запуск физики
 
+	//printf("%.3f\t%f\n", time / 1000.0, Vector2_length(Vector2_subtract(position, ANCHOR)));
 	//test_1();
 	//test_2();
 	//test_3();
