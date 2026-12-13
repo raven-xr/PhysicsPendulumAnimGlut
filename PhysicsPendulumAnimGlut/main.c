@@ -271,16 +271,6 @@ void draw_parameters(void) {
 	}
 }
 
-void draw_trail(void) {
-	glBegin(GL_LINE_STRIP);
-	glColor3d(CRIMSON.r, CRIMSON.g, CRIMSON.b);
-	for (int i = 0; i <= last_idx; i++) {
-		Vector2 dot = trail[i];
-		glVertex2d(dot.x * SCALE, dot.y * SCALE);
-	}
-	glEnd();
-}
-
 void record_trail(void) {
 	if ((last_idx == MAX_TRAIL - 1) & (!trail_overflow)) { // если массив точек только что переполнился
 		trail_overflow = true; // переключить состояние trail_overflow на true
@@ -293,6 +283,16 @@ void record_trail(void) {
 		last_idx++;
 		trail[last_idx] = dot;
 	}
+}
+
+void draw_trail(void) {
+	glBegin(GL_LINE_STRIP);
+	glColor3d(CRIMSON.r, CRIMSON.g, CRIMSON.b);
+	for (int i = 0; i <= last_idx; i++) {
+		Vector2 dot = trail[i];
+		glVertex2d(dot.x * SCALE, dot.y * SCALE);
+	}
+	glEnd();
 }
 
 
