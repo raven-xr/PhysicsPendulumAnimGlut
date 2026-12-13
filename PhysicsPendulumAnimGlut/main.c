@@ -305,8 +305,8 @@ void test_1(void) {
 	double omega0 = sqrt(k / m);
 	double omega = sqrt(pow(omega0, 2.0) - pow(beta, 2.0));
 
-	double y = y0 + A * pow(E, -beta * time / 1000.0) * cos(omega * time / 1000.0);
-	printf("\tT = %.3f\tExpected: y = %f\t\tReal: y = %f\n", time / 1000.0, y, position.y);
+	double y = A * pow(E, -beta * time / 1000.0) * cos(omega * time / 1000.0);
+	printf("\tT = %.3f\tExpected: y = %f\t\tReal: y = %f\n", time / 1000.0, y, position.y - y0);
 }
 
 void test_2(void) {
@@ -317,8 +317,8 @@ void test_2(void) {
 	double omega0 = sqrt(g / l);
 	double omega = sqrt(pow(omega0, 2.0) - pow(beta, 2.0));
 
-	double x = x0 + A * pow(E, -beta * time / 1000.0) * cos(omega * time / 1000.0);
-	printf("\tT = %.3f\tExpected: x = %f\t\tReal: x = %f\n", time / 1000.0, x, position.x);
+	double x = A * pow(E, -beta * time / 1000.0) * cos(omega * time / 1000.0);
+	printf("\tT = %.3f\tExpected: x = %f\t\tReal: x = %f\n", time / 1000.0, x, position.x - x0);
 }
 
 void test_3(void) {
